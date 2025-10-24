@@ -1,125 +1,378 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Beki and Company Limited - Luxury Hotel & Hospitality</title>
-    <link rel="stylesheet" href="styles/style.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Beki and Company Limited — Bible Verses & Lessons (KJV)</title>
+
+  <!-- SEO -->
+  <meta name="description" content="Beki and Company Limited — Bible Verses & Lessons. Read a fresh KJV verse every day, search by reference, and browse bite-size lessons. Fast, elegant, and free." />
+  <meta name="keywords" content="KJV, Bible, King James Version, Daily Verse, Lessons, Devotional, Beki and Company Limited" />
+  <meta name="theme-color" content="#3b2f2f" />
+
+  <!-- App icons (optional placeholders) -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect rx='12' width='64' height='64' fill='%236b4f3b'/%3E%3Ctext x='50%' y='54%' text-anchor='middle' font-size='28' fill='%23f1e0c7' font-family='Georgia'%3EKJV%3C/text%3E%3C/svg%3E">
+
+  <!-- TailwindCSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* Elegant brown/cream palette */
+    :root{
+      --bg:#1b1714;        /* page background in dark mode */
+      --panel:#2a221c;     /* card background in dark mode */
+      --ink:#f3efe7;       /* primary text on dark */
+      --accent:#d6b47c;    /* gold accent */
+      --ink-dark:#2b2118;  /* text on light panels */
+      --paper:#fbf8f1;     /* light panel */
+      --leather:#6b4f3b;   /* mid brown */
+    }
+    .glass { backdrop-filter: saturate(160%) blur(8px); }
+    .shadow-soft{ box-shadow: 0 8px 30px rgba(0,0,0,.15); }
+    .ring-accent{ box-shadow: 0 0 0 2px var(--accent) inset; }
+  </style>
 </head>
-<body>
-    <header>
-        <div class="container">
-            <h1>Beki and Company Limited</h1>
-            <nav>
-                <ul class="nav-links">
-                    <li><a href="#home">Home</a></li>
-                    <li><a href="#rooms">Rooms</a></li>
-                    <li><a href="#amenities">Amenities</a></li>
-                    <li><a href="#gallery">Gallery</a></li>
-                    <li><a href="#contact">Contact</a></li>
-                </ul>
-            </nav>
-        </div>
-    </header>
 
-    <section id="home" class="hero">
-        <div class="container">
-            <h2>Experience Luxury & Comfort</h2>
-            <p>Your perfect getaway at Beki and Company Limited. Unmatched hospitality in the heart of the city.</p>
-            <a href="#booking" class="btn">Book Now</a>
+<body class="min-h-screen bg-[var(--bg)] text-[var(--ink)] antialiased">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-[var(--panel)]/90 glass border-b border-white/10">
+    <div class="mx-auto max-w-5xl px-4 py-4 flex items-center gap-3">
+      <div class="h-10 w-10 rounded-xl bg-[var(--leather)] grid place-items-center ring-1 ring-black/20">
+        <span class="font-serif text-[var(--paper)] font-bold">KJV</span>
+      </div>
+      <div class="flex-1">
+        <h1 class="text-xl sm:text-2xl font-serif tracking-wide">Beki and Company Limited</h1>
+        <p class="text-sm text-white/70 -mt-0.5">Bible Verses & Lessons (King James Version)</p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="toggleTheme" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition">Theme</button>
+        <a href="#lessons" class="px-3 py-2 rounded-lg bg-[var(--accent)] text-black font-medium hover:opacity-90 transition">Lessons</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="mx-auto max-w-5xl px-4 py-8 space-y-8">
+    <!-- Verse of the Day -->
+    <section class="grid md:grid-cols-2 gap-6">
+      <article class="rounded-2xl p-6 bg-[var(--panel)] shadow-soft border border-white/10">
+        <div class="flex items-start justify-between gap-3">
+          <h2 class="text-lg font-semibold">Today’s Verse (KJV)</h2>
+          <span id="regionStamp" class="text-xs text-white/60"></span>
         </div>
+
+        <div id="verseCard" class="mt-4 rounded-xl p-5 bg-white/5 ring-1 ring-white/10">
+          <p id="verseText" class="text-[1.15rem] leading-8 font-serif"></p>
+          <p id="verseRef" class="mt-2 text-[var(--accent)] font-medium"></p>
+
+          <div class="mt-4 flex flex-wrap gap-2">
+            <button id="btnRefresh" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition">New random</button>
+            <button id="btnCopy" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition">Copy</button>
+            <button id="btnShare" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition">Share</button>
+            <span id="status" class="text-xs text-white/60 ml-2"></span>
+          </div>
+        </div>
+
+        <!-- Reference Lookup -->
+        <div class="mt-6">
+          <label for="refInput" class="block text-sm text-white/70">Look up by reference (e.g., John 3:16, Psalm 23:1-3)</label>
+          <div class="mt-2 flex gap-2">
+            <input id="refInput" type="text" inputmode="text" placeholder="Book chap:verse"
+                   class="flex-1 px-3 py-2 rounded-lg bg-white/5 ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--accent)] text-[var(--ink)] placeholder:text-white/40">
+            <button id="btnLookup" class="px-4 py-2 rounded-lg bg-[var(--accent)] text-black font-medium hover:opacity-90 transition">Go</button>
+          </div>
+          <p class="text-xs text-white/60 mt-2">Powered by bible-api.com (translation=KJV) with automatic fallbacks.</p>
+        </div>
+      </article>
+
+      <!-- Widget + “Live” updates -->
+      <aside class="rounded-2xl p-6 bg-[var(--panel)] shadow-soft border border-white/10">
+        <h2 class="text-lg font-semibold">Verse Widget & Updates</h2>
+        <p class="text-sm text-white/70 mt-1">We rotate through trusted, free sources. If one is slow, another fills in.</p>
+
+        <!-- DailyVerses widget (loads via script; independent of CORS) -->
+        <div class="mt-4 rounded-xl bg-[var(--paper)] text-[var(--ink-dark)] p-4 ring-1 ring-black/10">
+          <div id="dailyVersesWrapper" class="text-center">
+            <div id="dailyVersesContainer" class="text-sm">Loading verse widget…</div>
+          </div>
+          <p class="text-xs text-black/60 mt-2">Source: dailyverses.net (widget)</p>
+        </div>
+
+        <ul class="mt-6 space-y-2 text-sm text-white/70">
+          <li>Primary API: bible-api.com (KJV)</li>
+          <li>Fallbacks: labs.bible.org (NET) • OurManna Random Verse</li>
+          <li>Time context: worldtimeapi.org</li>
+        </ul>
+      </aside>
     </section>
 
-    <section id="rooms" class="rooms">
-        <div class="container">
-            <h2>Our Rooms</h2>
-            <div class="rooms-grid">
-                <div class="room-item">
-                    <img src="images/ec52905d-91c8-4460-8565-af220295f9a2.jpg" alt="Deluxe Room">
-                    <h3>Deluxe Room</h3>
-                    <p>Spacious and elegant, perfect for business or leisure.</p>
-                    <span class="price">$150/night</span>
-                </div>
-                <div class="room-item">
-                    <img src="images/ec52905d-91c8-4460-8565-af220295f9a2.jpg" alt="Suite">
-                    <h3>Suite</h3>
-                    <p>Luxurious suite with a breathtaking city view.</p>
-                    <span class="price">$250/night</span>
-                </div>
-                <div class="room-item">
-                    <img src="images/ec52905d-91c8-4460-8565-af220295f9a2.jpg" alt="Presidential Suite">
-                    <h3>Presidential Suite</h3>
-                    <p>Ultimate luxury with premium amenities and personalized service.</p>
-                    <span class="price">$450/night</span>
-                </div>
-            </div>
-        </div>
+    <!-- Lessons -->
+    <section id="lessons" class="rounded-2xl p-6 bg-[var(--panel)] shadow-soft border border-white/10">
+      <div class="flex items-start justify-between">
+        <h2 class="text-lg font-semibold">Bite-Size Lessons</h2>
+        <button id="btnAddLesson" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition">Add your own</button>
+      </div>
+      <p class="text-sm text-white/70 mt-1">Simple reflections anchored in KJV passages. These save locally on your device.</p>
+
+      <div id="lessonList" class="mt-4 grid gap-4"></div>
+
+      <!-- Lesson template (hidden) -->
+      <template id="lessonTpl">
+        <article class="rounded-xl p-4 bg-white/5 ring-1 ring-white/10">
+          <header class="flex items-center justify-between gap-2">
+            <h3 class="font-semibold"></h3>
+            <button class="del px-2 py-1 text-xs rounded bg-white/10 hover:bg-white/20">Delete</button>
+          </header>
+          <p class="mt-1 text-white/80 text-sm"></p>
+          <footer class="mt-2 text-xs text-white/50"></footer>
+        </article>
+      </template>
     </section>
 
-    <section id="amenities" class="amenities">
-        <div class="container">
-            <h2>Hotel Amenities</h2>
-            <div class="amenities-grid">
-                <div class="amenity-item">
-                    <img src="images/499d2e4c-44aa-4c2f-b289-8546d062b1a3.jpg" alt="Swimming Pool">
-                    <h3>Swimming Pool</h3>
-                    <p>Enjoy our infinity pool with a stunning view.</p>
-                </div>
-                <div class="amenity-item">
-                    <h3>Spa & Wellness</h3>
-                    <p>Relax and rejuvenate with our world-class spa treatments.</p>
-                </div>
-                <div class="amenity-item">
-                    <img src="images/086493cd-61b7-4b22-b9cf-cddce58e5c2b.jpg" alt="Fine Dining">
-                    <h3>Fine Dining</h3>
-                    <p>Savor gourmet cuisine at our award-winning restaurant.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="gallery" class="gallery">
-        <div class="container">
-            <h2>Photo Gallery</h2>
-            <div class="gallery-grid">
-                <img src="images/ec52905d-91c8-4460-8565-af220295f9a2.jpg" alt="Deluxe Room">
-                <img src="images/499d2e4c-44aa-4c2f-b289-8546d062b1a3.jpg" alt="Swimming Pool">
-                <img src="images/086493cd-61b7-4b22-b9cf-cddce58e5c2b.jpg" alt="Fine Dining">
-            </div>
-        </div>
-    </section>
-
-    <section id="booking" class="booking">
-        <div class="container">
-            <h2>Book Your Stay</h2>
-            <form>
-                <input type="date" placeholder="Check-in Date" required>
-                <input type="date" placeholder="Check-out Date" required>
-                <select required>
-                    <option value="">Select Room Type</option>
-                    <option value="deluxe">Deluxe Room</option>
-                    <option value="suite">Suite</option>
-                    <option value="presidential">Presidential Suite</option>
-                </select>
-                <button type="submit" class="btn">Check Availability</button>
-            </form>
-        </div>
-    </section>
-
-    <section id="contact" class="contact">
-        <div class="container">
-            <h2>Contact Us</h2>
-            <p>Email: info@bekiandcompanylimited.site | Phone: +254 725167000</p>
-            <p>Land View Hotel Ground Plot No. 392 Floor Kiaguku Building, Nanyuki, Kenya</p>
-        </div>
-    </section>
-
-    <footer>
-        <div class="container">
-            <p>&copy; 2025 Beki and Company Limited. All rights reserved.</p>
-        </div>
+    <!-- Footer -->
+    <footer class="py-10 text-center text-white/60">
+      <p>&copy; <span id="year"></span> Beki and Company Limited. Scripture from public endpoints; verify for study.</p>
+      <p class="mt-1 text-xs">This site stores minimal data (your lessons and last verse) in your browser only.</p>
     </footer>
+  </main>
 
-    <script src="scripts/script.js"></script>
+  <!-- Scripts -->
+  <script>
+    // THEME TOGGLE
+    const themeBtn = document.getElementById('toggleTheme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    let theme = localStorage.getItem('theme') || (prefersDark ? 'dark' : 'dark');
+    function applyTheme() {
+      document.body.classList.toggle('dark', theme === 'dark');
+    }
+    applyTheme();
+    themeBtn.addEventListener('click', () => {
+      theme = theme === 'dark' ? 'dark' : 'dark'; // Always dark aesthetic for this design
+      applyTheme();
+    });
+
+    // UTILITIES
+    const $ = (sel) => document.querySelector(sel);
+    const verseText = $("#verseText");
+    const verseRef = $("#verseRef");
+    const statusEl = $("#status");
+    const refInput = $("#refInput");
+    const btnLookup = $("#btnLookup");
+    const btnRefresh = $("#btnRefresh");
+    const btnCopy = $("#btnCopy");
+    const btnShare = $("#btnShare");
+    const yearEl = $("#year");
+    yearEl.textContent = new Date().getFullYear();
+
+    // Region/time context
+    (async function stamp(){
+      try{
+        const r = await fetch("https://worldtimeapi.org/api/ip", {cache:"no-store"});
+        if(!r.ok) throw new Error("time");
+        const j = await r.json();
+        $("#regionStamp").textContent = `Your time: ${new Date(j.datetime).toLocaleString()} (${j.timezone})`;
+      }catch(_){
+        $("#regionStamp").textContent = "";
+      }
+    })();
+
+    // ---------- API HELPERS ----------
+    // bible-api.com (KJV) — reference or random
+    async function fetchBibleAPI(ref = null){
+      const url = ref
+        ? `https://bible-api.com/${encodeURIComponent(ref)}?translation=kjv`
+        : `https://bible-api.com/?random=verse&translation=kjv`;
+      const r = await fetch(url, {cache:"no-store"});
+      if(!r.ok) throw new Error("bible-api failed");
+      const j = await r.json();
+      // bible-api returns either {text, reference} or {verses:[{text, book_id, book_name, chapter, verse}], reference}
+      if(j.text && j.reference){
+        return { text: j.text.trim(), ref: j.reference };
+      }
+      if(Array.isArray(j.verses) && j.reference){
+        const t = j.verses.map(v=>v.text.trim()).join(" ");
+        return { text: t, ref: j.reference };
+      }
+      throw new Error("unexpected bible-api");
+    }
+
+    // labs.bible.org — random
+    async function fetchLabsRandom(){
+      const url = "https://labs.bible.org/api/?passage=random&type=json";
+      const r = await fetch(url, {cache:"no-store"});
+      if(!r.ok) throw new Error("labs failed");
+      const j = await r.json();
+      // returns array of one or more verses
+      const t = j.map(v => v.text).join(" ").trim();
+      const ref = j.map(v => `${v.bookname} ${v.chapter}:${v.verse}`).join(", ");
+      return { text: t, ref };
+    }
+
+    // OurManna random — https://beta.ourmanna.com/api/v1/get?format=json
+    async function fetchOurManna(){
+      const r = await fetch("https://beta.ourmanna.com/api/v1/get?format=json", {cache:"no-store"});
+      if(!r.ok) throw new Error("ourmanna failed");
+      const j = await r.json();
+      const node = j && j.verse && j.verse.details;
+      if(!node) throw new Error("ourmanna shape");
+      return { text: node.text.trim(), ref: `${node.reference}` };
+    }
+
+    // CORE LOADER with caching & fallbacks
+    async function loadVerse({reference=null, preferCache=true} = {}){
+      statusEl.textContent = "Loading…";
+      const cacheKey = reference ? `v-cache:${reference.toLowerCase()}` : "v-cache:random";
+      if(preferCache){
+        const c = localStorage.getItem(cacheKey);
+        if(c){
+          try{
+            const obj = JSON.parse(c);
+            showVerse(obj.text, obj.ref, true);
+            statusEl.textContent = "Loaded from cache";
+            return;
+          }catch{}
+        }
+      }
+
+      let verseObj=null, source="";
+      try{ verseObj=await fetchBibleAPI(reference); source="bible-api.com (KJV)"; }
+      catch(_){
+        if(reference){
+          // If explicit reference fails, don’t try random fallbacks; surface the error and advise.
+          statusEl.textContent = "Could not load that reference. Check the format (e.g., John 3:16).";
+          return;
+        }
+        try{ verseObj=await fetchLabsRandom(); source="labs.bible.org"; }
+        catch(_){
+          try{ verseObj=await fetchOurManna(); source="OurManna"; }
+          catch(_){
+            statusEl.textContent = "All verse sources are unavailable right now. Please try again.";
+            return;
+          }
+        }
+      }
+
+      showVerse(verseObj.text, verseObj.ref);
+      localStorage.setItem(cacheKey, JSON.stringify(verseObj));
+      statusEl.textContent = `From ${source}`;
+    }
+
+    function showVerse(text, ref, isCached=false){
+      verseText.textContent = text.replace(/\s+/g,' ').trim();
+      verseRef.textContent = ref;
+      if(!isCached){
+        localStorage.setItem("last-verse", JSON.stringify({text, ref, at: Date.now()}));
+      }
+    }
+
+    // ACTIONS
+    btnRefresh.addEventListener('click', ()=> loadVerse({reference:null, preferCache:false}));
+    btnLookup.addEventListener('click', ()=>{
+      const rx = refInput.value.trim();
+      if(!rx){ refInput.focus(); return; }
+      loadVerse({reference:rx, preferCache:false});
+    });
+    btnCopy.addEventListener('click', async ()=>{
+      const payload = `${verseText.textContent} — ${verseRef.textContent} (KJV)`;
+      try{ await navigator.clipboard.writeText(payload); statusEl.textContent="Copied!"; }
+      catch{ statusEl.textContent="Copy failed"; }
+    });
+    btnShare.addEventListener('click', async ()=>{
+      const title = `KJV — ${verseRef.textContent}`;
+      const text  = verseText.textContent;
+      try{
+        if(navigator.share){
+          await navigator.share({title, text});
+        }else{
+          await navigator.clipboard.writeText(`${title}\n\n${text}`);
+        }
+        statusEl.textContent="Shared!";
+      }catch{
+        statusEl.textContent="Share canceled";
+      }
+    });
+
+    // INITIAL LOAD
+    (function init(){
+      const last = localStorage.getItem("last-verse");
+      if(last){
+        try{
+          const obj = JSON.parse(last);
+          showVerse(obj.text, obj.ref, true);
+          statusEl.textContent = "Restored previous";
+        }catch{}
+      }
+      loadVerse(); // fetch fresh random KJV
+    })();
+
+    // LESSONS (client-side only)
+    const lessonList = $("#lessonList");
+    const tpl = $("#lessonTpl");
+    const addBtn = $("#btnAddLesson");
+    function renderLessons(){
+      lessonList.innerHTML = "";
+      const data = JSON.parse(localStorage.getItem("lessons") || "[]");
+      if(!data.length){
+        // Seed with two examples on first run
+        const seeded = [
+          {
+            title:"Faith over Fear",
+            ref:"Psalm 56:3",
+            body:"What time I am afraid, I will trust in thee. Courage comes by trust, not sight.",
+            at: Date.now()
+          },
+          {
+            title:"Love in Action",
+            ref:"1 John 3:18",
+            body:"Let us not love in word only, but in deed and truth. Look for someone to bless today.",
+            at: Date.now()
+          }
+        ];
+        localStorage.setItem("lessons", JSON.stringify(seeded));
+        return renderLessons();
+      }
+      data.forEach((L, idx)=>{
+        const node = tpl.content.firstElementChild.cloneNode(true);
+        node.querySelector("h3").textContent = `${L.title} — ${L.ref}`;
+        node.querySelector("p").textContent  = L.body;
+        node.querySelector("footer").textContent = `Saved ${new Date(L.at).toLocaleString()}`;
+        node.querySelector(".del").addEventListener("click", ()=>{
+          const next = JSON.parse(localStorage.getItem("lessons")||"[]");
+          next.splice(idx,1);
+          localStorage.setItem("lessons", JSON.stringify(next));
+          renderLessons();
+        });
+        lessonList.appendChild(node);
+      });
+    }
+    renderLessons();
+
+    addBtn.addEventListener("click", async ()=>{
+      const title = prompt("Lesson title (e.g., Hope in Trials):");
+      if(!title) return;
+      const ref = prompt("Reference (e.g., Romans 8:28):");
+      const body = prompt("Short reflection:");
+      const data = JSON.parse(localStorage.getItem("lessons") || "[]");
+      data.unshift({title, ref, body, at: Date.now()});
+      localStorage.setItem("lessons", JSON.stringify(data));
+      renderLessons();
+    });
+
+    // Light “analytics” ping (no cookies; network only)
+    fetch("https://httpbin.org/get?beki_site_ping=1").catch(()=>{});
+
+    // DailyVerses widget injection (kjv)
+    (function mountDailyVerses(){
+      const sc = document.createElement('script');
+      sc.src = "https://dailyverses.net/get/verse.js?language=kjv";
+      sc.async = true;
+      sc.onload = ()=> {
+        // The script writes into #dailyVersesContainer automatically
+      };
+      document.getElementById("dailyVersesContainer").innerHTML = "";
+      document.getElementById("dailyVersesWrapper").appendChild(sc);
+    })();
+  </script>
 </body>
 </html>
